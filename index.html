@@ -41,6 +41,7 @@
     }
 
     *{box-sizing:border-box}
+
     html,body{
       margin:0;
       min-height:100%;
@@ -88,6 +89,7 @@
       backdrop-filter:blur(8px);
       transition:.2s ease;
     }
+
     .themeBtn:hover{ transform:translateY(-2px); }
 
     .wrap{ width:min(1100px,100%); }
@@ -163,6 +165,7 @@
       padding:26px;
       background:linear-gradient(180deg,#0a1034 0%, #091232 100%);
     }
+
     body.light .screen{
       background:linear-gradient(180deg,#f8fbff 0%, #eef4fb 100%);
     }
@@ -226,6 +229,7 @@
       background:rgba(255,255,255,.05);
       border:1px solid var(--line);
     }
+
     .stat strong{
       display:block;
       font-size:22px;
@@ -233,6 +237,7 @@
       color:var(--secondary);
       margin-bottom:5px;
     }
+
     .stat span{
       font-size:12px;
       color:var(--muted);
@@ -271,6 +276,7 @@
       font-size:15px;
       font-weight:900;
     }
+
     .sideCard p{
       margin:0;
       color:var(--muted);
@@ -284,6 +290,7 @@
       font-size:28px;
       font-weight:900;
     }
+
     .subMain{
       margin:0 0 20px;
       color:var(--muted);
@@ -306,6 +313,7 @@
       color:var(--muted);
       font-weight:900;
     }
+
     .field input{
       width:100%;
       height:54px;
@@ -319,6 +327,7 @@
       font-size:14px;
       font-weight:700;
     }
+
     .field input:focus{
       border-color:rgba(124,58,237,.65);
       box-shadow:0 0 0 4px rgba(124,58,237,.12);
@@ -330,6 +339,7 @@
       gap:10px;
       margin:12px 0 22px;
     }
+
     .chip{
       padding:9px 12px;
       border-radius:999px;
@@ -359,17 +369,21 @@
       font-weight:900;
       transition:.2s ease;
     }
+
     .btn:hover{ transform:translateY(-1px); }
+
     .btnPrimary{
       color:#fff;
       background:linear-gradient(135deg,var(--secondary),var(--primary));
       box-shadow:0 14px 30px rgba(124,58,237,.26);
     }
+
     .btnGhost{
       color:var(--text);
       background:rgba(255,255,255,.05);
       border:1px solid var(--line);
     }
+
     .btn:disabled{
       opacity:.5;
       cursor:not-allowed;
@@ -410,7 +424,6 @@
       height:0;
       border-left:18px solid transparent;
       border-right:18px solid transparent;
-      border-top:none;
       border-bottom:34px solid var(--secondary);
       z-index:4;
       filter:drop-shadow(0 8px 10px rgba(0,0,0,.28));
@@ -432,8 +445,8 @@
       position:relative;
       border:8px solid rgba(255,255,255,.14);
       overflow:hidden;
-      transition:transform 4.2s cubic-bezier(.17,.67,.12,.99);
       background:#121a33;
+      will-change: transform;
     }
 
     .centerCap{
@@ -464,6 +477,9 @@
       text-shadow:0 2px 8px rgba(0,0,0,.4);
       letter-spacing:.4px;
       pointer-events:none;
+      width:96px;
+      text-align:center;
+      margin-left:-48px;
     }
 
     .spinInfo{
@@ -473,10 +489,12 @@
       font-size:14px;
       font-weight:700;
       line-height:1.7;
+      min-height:28px;
     }
 
     .progressBox{
       margin-top:10px;
+      width:100%;
     }
 
     .progressLabel{
@@ -562,11 +580,13 @@
       font-family:inherit;
       transition:.2s ease;
     }
+
     .option:hover{
       transform:translateY(-1px);
       border-color:rgba(124,58,237,.55);
       background:rgba(124,58,237,.08);
     }
+
     .option.selected{
       border-color:rgba(124,58,237,.90);
       background:rgba(124,58,237,.18);
@@ -681,6 +701,7 @@
       font-weight:900;
       color:var(--secondary);
     }
+
     .errorQuestion{
       font-size:14px;
       line-height:1.7;
@@ -689,6 +710,7 @@
       margin-bottom:12px;
       white-space:pre-line;
     }
+
     .errorLine{
       padding:10px 12px;
       border-radius:14px;
@@ -700,16 +722,19 @@
       color:var(--muted);
       margin-top:8px;
     }
+
     .errorUser{
       border-color:rgba(239,68,68,.35);
       background:rgba(239,68,68,.10);
       color:#ffd2d2;
     }
+
     .errorCorrect{
       border-color:rgba(34,197,94,.35);
       background:rgba(34,197,94,.10);
       color:#d4ffe0;
     }
+
     body.light .errorUser{ color:#991b1b; }
     body.light .errorCorrect{ color:#166534; }
 
@@ -740,7 +765,7 @@
       .actions .btn{ width:100%; }
       .wheelFrame{ width:320px; height:320px; }
       .centerCap{ width:74px; height:74px; font-size:12px; }
-      .wheelLabel{ font-size:10px; }
+      .wheelLabel{ font-size:10px; width:78px; margin-left:-39px; }
     }
   </style>
 </head>
@@ -757,7 +782,7 @@
             <p>Gire a roleta e responda a questão sorteada</p>
           </div>
         </div>
-        <div class="metaPills" id="headerPills">
+        <div class="metaPills">
           <span class="pill">8 rodadas</span>
           <span class="pill">4 alternativas</span>
         </div>
@@ -771,7 +796,7 @@
     const TOPICS = [
       {
         name: "Porcentagem",
-        color: "#7c3aed",
+        color: "#e84393",
         questions: [
           {
             question: "Uma mochila custava R$ 120,00 e recebeu 25% de desconto. Qual é o novo preço?",
@@ -787,7 +812,7 @@
       },
       {
         name: "Razão",
-        color: "#f59e0b",
+        color: "#3b82f6",
         questions: [
           {
             question: "A razão entre 12 e 18, na forma simplificada, é:",
@@ -803,7 +828,7 @@
       },
       {
         name: "Logaritmo",
-        color: "#14b8a6",
+        color: "#22c55e",
         questions: [
           {
             question: "O valor de log₂16 é:",
@@ -818,8 +843,8 @@
         ]
       },
       {
-        name: "Equação 2º grau",
-        color: "#ec4899",
+        name: "Equação 2º",
+        color: "#fb923c",
         questions: [
           {
             question: "A soma das raízes da equação x² - 5x + 6 = 0 é:",
@@ -835,7 +860,7 @@
       },
       {
         name: "Função",
-        color: "#3b82f6",
+        color: "#f97316",
         questions: [
           {
             question: "Na função f(x)=2x+3, o valor de f(4) é:",
@@ -851,7 +876,7 @@
       },
       {
         name: "Geometria",
-        color: "#22c55e",
+        color: "#8b5cf6",
         questions: [
           {
             question: "A soma dos ângulos internos de um triângulo é:",
@@ -867,7 +892,7 @@
       },
       {
         name: "Conjuntos",
-        color: "#f97316",
+        color: "#7c3aed",
         questions: [
           {
             question: "Se A={1,2,3} e B={3,4,5}, então A∩B é:",
@@ -883,7 +908,7 @@
       },
       {
         name: "Potência",
-        color: "#8b5cf6",
+        color: "#14b8a6",
         questions: [
           {
             question: "O valor de 2⁵ é:",
@@ -916,9 +941,11 @@
     let wheelRotation = 0;
     let played = [];
     let chart = null;
+    let spinMessage = "Clique em Girar roleta para sortear um conteúdo.";
+    let stage = "intro";
 
-    const THEME_KEY = "roleta_matematica_theme_v1";
-    const RANK_KEY = "roleta_matematica_rank_v1";
+    const THEME_KEY = "roleta_matematica_theme_v2";
+    const RANK_KEY = "roleta_matematica_rank_v2";
 
     function esc(str){
       return String(str || "")
@@ -944,8 +971,6 @@
     });
 
     setTheme(localStorage.getItem(THEME_KEY) || "dark");
-
-    let stage = "intro";
 
     function renderIntro(msg = ""){
       stage = "intro";
@@ -1016,9 +1041,9 @@
             <div class="sideCard">
               <div class="sideHead">
                 <div class="iconBox">🎯</div>
-                <h3>Sorteio por conteúdo</h3>
+                <h3>Sorteio aleatório</h3>
               </div>
-              <p>A roleta define qual área da matemática será trabalhada em cada rodada.</p>
+              <p>A roleta gira de verdade e para aleatoriamente em um conteúdo.</p>
             </div>
 
             <div class="sideCard">
@@ -1064,6 +1089,7 @@
       spinning = false;
       wheelRotation = 0;
       played = [];
+      spinMessage = "Clique em Girar roleta para sortear um conteúdo.";
       renderGame();
     }
 
@@ -1077,9 +1103,7 @@
         .map((q, i) => ({...q, qIndex: i}))
         .filter(item => !usedQuestions.has(getQuestionKey(topicIndex, item.qIndex)));
 
-      if(available.length === 0){
-        return null;
-      }
+      if(available.length === 0) return null;
 
       const pick = available[Math.floor(Math.random() * available.length)];
       usedQuestions.add(getQuestionKey(topicIndex, pick.qIndex));
@@ -1101,13 +1125,14 @@
       return TOPICS.map((topic, i) => {
         const angle = i * step + step / 2;
         return `
-          <div class="wheelLabel" style="
-            transform:
+          <div
+            class="wheelLabel"
+            style="transform:
               translate(-50%, -50%)
               rotate(${angle}deg)
-              translate(120px)
-              rotate(${90}deg);
-          ">
+              translate(118px)
+              rotate(90deg);"
+          >
             ${topic.name}
           </div>
         `;
@@ -1116,35 +1141,40 @@
 
     function renderGame(msg = ""){
       stage = "game";
+      if(msg) spinMessage = msg;
 
       screen.innerHTML = `
-        ${msg ? `<div class="alert">${esc(msg)}</div>` : ""}
-
         <div class="rouletteLayout">
           <div class="panel">
             <div class="wheelArea">
               <div class="wheelFrame">
                 <div class="pointer"></div>
+
                 <div class="wheelOuter">
-                  <div class="wheel" id="wheel" style="background:${buildWheelSegments()}; transform:rotate(${wheelRotation}deg);">
+                  <div
+                    class="wheel"
+                    id="wheel"
+                    style="background:${buildWheelSegments()}; transform:rotate(${wheelRotation}deg);"
+                  >
                     ${buildWheelLabels()}
                   </div>
                 </div>
+
                 <div class="centerCap">GIRAR</div>
               </div>
 
-              <div class="spinInfo">
-                ${currentTopicIndex === null
-                  ? "Clique em <b>Girar roleta</b> para sortear um conteúdo."
-                  : `Conteúdo sorteado: <b>${esc(TOPICS[currentTopicIndex].name)}</b>`}
-              </div>
+              <div class="spinInfo" id="spinInfo">${spinMessage}</div>
 
               <div class="actions" style="width:100%;">
-                <button class="btn btnPrimary" onclick="spinWheel()" ${spinning || currentQuestion ? "disabled" : ""}>Girar roleta</button>
-                <button class="btn btnGhost" onclick="resetRoundSelection()" ${spinning ? "disabled" : ""}>Limpar seleção</button>
+                <button class="btn btnPrimary" onclick="spinWheel()" ${spinning || currentQuestion ? "disabled" : ""}>
+                  Girar roleta
+                </button>
+                <button class="btn btnGhost" onclick="resetRoundSelection()" ${spinning ? "disabled" : ""}>
+                  Limpar seleção
+                </button>
               </div>
 
-              <div class="progressBox" style="width:100%;">
+              <div class="progressBox">
                 <div class="progressLabel">
                   <span>Rodada</span>
                   <span>${round} / ${TOTAL_ROUNDS}</span>
@@ -1200,31 +1230,50 @@
 
       spinning = true;
       selectedOption = null;
+      spinMessage = "🎡 Girando a roleta...";
+      renderGame();
 
       const selectedTopic = Math.floor(Math.random() * TOPICS.length);
-      currentTopicIndex = selectedTopic;
+      const topic = TOPICS[selectedTopic];
 
       const question = getRandomQuestionForTopic(selectedTopic);
       if(!question){
         spinning = false;
-        renderGame("Esse conteúdo já esgotou as questões disponíveis. Gire novamente.");
         currentTopicIndex = null;
+        spinMessage = "Esse conteúdo já esgotou as questões disponíveis. Gire novamente.";
+        renderGame();
         return;
       }
 
+      currentTopicIndex = selectedTopic;
+
       const step = 360 / TOPICS.length;
       const segmentCenter = selectedTopic * step + step / 2;
-      const targetAtPointer = 360 - segmentCenter;
-      const extraTurns = 360 * (4 + Math.floor(Math.random() * 3));
-      wheelRotation += extraTurns + targetAtPointer - (wheelRotation % 360);
+      const targetAngle = 360 - segmentCenter;
 
-      renderGame("🎡 Girando a roleta...");
+      const extraTurns = 360 * (5 + Math.floor(Math.random() * 3));
+      const randomOffset = Math.random() * (step * 0.35) - (step * 0.175);
+
+      const finalRotation = wheelRotation + extraTurns + targetAngle + randomOffset;
+      const wheelEl = document.getElementById("wheel");
+
+      wheelEl.style.transition = "none";
+      wheelEl.style.transform = `rotate(${wheelRotation}deg)`;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          wheelEl.style.transition = "transform 4.8s cubic-bezier(.17,.67,.12,.99)";
+          wheelEl.style.transform = `rotate(${finalRotation}deg)`;
+        });
+      });
 
       setTimeout(() => {
+        wheelRotation = finalRotation % 360;
         currentQuestion = question;
         spinning = false;
-        renderGame(`✅ Conteúdo sorteado: ${TOPICS[selectedTopic].name}`);
-      }, 4300);
+        spinMessage = `✅ Conteúdo sorteado: ${topic.name}`;
+        renderGame();
+      }, 4900);
     }
 
     function pickOption(index){
@@ -1267,7 +1316,8 @@
         renderResult();
       } else {
         round++;
-        renderGame(correct ? "✅ Resposta correta!" : "❌ Resposta incorreta.");
+        spinMessage = correct ? "✅ Resposta correta! Gire novamente." : "❌ Resposta incorreta. Gire novamente.";
+        renderGame();
       }
     }
 
