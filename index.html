@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roleta Matemática • Professor Gilson</title>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap');
+
+    :root{
+      --bg:#081120;
+      --bg-soft:#0b1730;
+      --card:rgba(255,255,255,0.06);
+      --card-strong:rgba(255,255,255,0.08);
+      --line:rgba(255,255,255,0.10);
+      --text:#eef4ff;
+      --muted:rgba(238,244,255,0.72);
+      --primary:#7c3aed;
+      --secondary:#f59e0b;
+      --accent:#ff9f1a;
+      --success:#22c55e;
+      --danger:#ef4444;
+      --shadow:0 20px 60px rgba(0,0,0,.38);
+    }
+
+    body.light{
+      --bg:#eef3fb;
+      --bg-soft:#dbe6f8;
+      --card:rgba(255,255,255,0.86);
+      --card-strong:rgba(255,255,255,0.96);
+      --line:rgba(15,23,42,0.10);
+      --text:#10203a;
+      --muted:rgba(16,32,58,0.72);
+      --primary:#7c3aed;
+      --secondary:#f59e0b;
+      --accent:#d97706;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --shadow:0 18px 40px rgba(31,41,55,.14);
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      min-height:100%;
+      font-family:"Montserrat",system-ui,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 8% 10%, rgba(124,58,237,.26), transparent 60%),
+        radial-gradient(800px 420px at 92% 8%, rgba(245,158,11,.18), transparent 60%),
+        linear-gradient(180deg, #2b0f4d 0%, #0b1630 52%, #062437 100%);
+    }
+
+    body.light{
+      background:
+        radial-gradient(900px 500px at 8% 10%, rgba(124,58,237,.14), transparent 60%),
+        radial-gradient(800px 420px at 92% 8%, rgba(245,158,11,.12), transparent 60%),
+        linear-gradient(180deg, #eef3fb 0%, #dde8f8 100%);
+    }
+
+    body{
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:26px;
+      transition:background .25s ease,color .25s ease;
+    }
+
+    .themeBtn{
+      position:fixed;
+      top:18px;
+      right:18px;
+      z-index:100;
+      width:46px;
+      height:46px;
+      border:none;
+      border-radius:16px;
+      background:var(--card-strong);
+      color:var(--text);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      cursor:pointer;
+      font-size:20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      backdrop-filter:blur(8px);
+      transition:.2s ease;
+    }
+    .themeBtn:hover{ transform:translateY(-2px); }
+
+    .wrap{ width:min(1100px,100%); }
+
+    .app{
+      width:100%;
+      border-radius:30px;
+      overflow:hidden;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(10px);
+    }
+
+    .top{
+      padding:18px 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(90deg, rgba(124,58,237,.14), rgba(245,158,11,.08));
+      flex-wrap:wrap;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+
+    .logo{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+      background:linear-gradient(135deg,var(--primary),var(--secondary));
+      box-shadow:0 10px 24px rgba(124,58,237,.25);
+      flex-shrink:0;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:18px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+
+    .title p{
+      margin:4px 0 0;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .metaPills{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .screen{
+      min-height:700px;
+      padding:26px;
+      background:linear-gradient(180deg,#0a1034 0%, #091232 100%);
+    }
+    body.light .screen{
+      background:linear-gradient(180deg,#f8fbff 0%, #eef4fb 100%);
+    }
+
+    .hero{
+      display:grid;
+      grid-template-columns:1.1fr .9fr;
+      gap:20px;
+      margin-bottom:22px;
+    }
+
+    .heroCard,.sideCard,.mainCard,.panel,.questionCard,.errorCard{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:24px;
+      backdrop-filter:blur(8px);
+    }
+
+    .heroCard,.mainCard,.panel,.questionCard{ padding:22px; }
+    .sideCard,.errorCard{ padding:16px; }
+
+    .badgeTop{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.05);
+      color:var(--secondary);
+      font-size:12px;
+      font-weight:900;
+      margin-bottom:16px;
+    }
+
+    .heroTitle{
+      margin:0 0 10px;
+      font-size:34px;
+      line-height:1.08;
+      font-weight:900;
+    }
+
+    .heroText{
+      margin:0;
+      color:var(--muted);
+      line-height:1.7;
+      font-size:14px;
+      font-weight:600;
+    }
+
+    .heroStats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:20px;
+    }
+
+    .stat{
+      padding:16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+    .stat strong{
+      display:block;
+      font-size:22px;
+      font-weight:900;
+      color:var(--secondary);
+      margin-bottom:5px;
+    }
+    .stat span{
+      font-size:12px;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .sideCards{
+      display:grid;
+      gap:14px;
+    }
+
+    .sideHead{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .iconBox{
+      width:40px;
+      height:40px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      background:rgba(245,158,11,.12);
+      border:1px solid rgba(245,158,11,.30);
+      color:var(--accent);
+      font-weight:900;
+      flex-shrink:0;
+    }
+
+    .sideCard h3{
+      margin:0;
+      font-size:15px;
+      font-weight:900;
+    }
+    .sideCard p{
+      margin:0;
+      color:var(--muted);
+      line-height:1.6;
+      font-size:13px;
+      font-weight:600;
+    }
+
+    .titleMain{
+      margin:0 0 8px;
+      font-size:28px;
+      font-weight:900;
+    }
+    .subMain{
+      margin:0 0 20px;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+      font-weight:600;
+    }
+
+    .formGrid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-bottom:18px;
+    }
+
+    .field label{
+      display:block;
+      margin:0 0 8px 4px;
+      font-size:12px;
+      color:var(--muted);
+      font-weight:900;
+    }
+    .field input{
+      width:100%;
+      height:54px;
+      padding:0 16px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      outline:none;
+      font-family:inherit;
+      font-size:14px;
+      font-weight:700;
+    }
+    .field input:focus{
+      border-color:rgba(124,58,237,.65);
+      box-shadow:0 0 0 4px rgba(124,58,237,.12);
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:12px 0 22px;
+    }
+    .chip{
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      border:none;
+      outline:none;
+      cursor:pointer;
+      padding:15px 24px;
+      border-radius:18px;
+      font-family:inherit;
+      font-size:15px;
+      font-weight:900;
+      transition:.2s ease;
+    }
+    .btn:hover{ transform:translateY(-1px); }
+    .btnPrimary{
+      color:#fff;
+      background:linear-gradient(135deg,var(--secondary),var(--primary));
+      box-shadow:0 14px 30px rgba(124,58,237,.26);
+    }
+    .btnGhost{
+      color:var(--text);
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+    }
+    .btn:disabled{
+      opacity:.5;
+      cursor:not-allowed;
+      transform:none;
+    }
+
+    .rouletteLayout{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+      align-items:start;
+    }
+
+    .wheelArea{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+    }
+
+    .wheelFrame{
+      position:relative;
+      width:420px;
+      height:420px;
+      max-width:100%;
+      aspect-ratio:1/1;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .pointer{
+      position:absolute;
+      top:-6px;
+      left:50%;
+      transform:translateX(-50%);
+      width:0;
+      height:0;
+      border-left:18px solid transparent;
+      border-right:18px solid transparent;
+      border-top:none;
+      border-bottom:34px solid var(--secondary);
+      z-index:4;
+      filter:drop-shadow(0 8px 10px rgba(0,0,0,.28));
+    }
+
+    .wheelOuter{
+      width:100%;
+      height:100%;
+      border-radius:50%;
+      padding:12px;
+      background:linear-gradient(135deg, rgba(124,58,237,.9), rgba(245,158,11,.9));
+      box-shadow:0 20px 40px rgba(0,0,0,.25);
+    }
+
+    .wheel{
+      width:100%;
+      height:100%;
+      border-radius:50%;
+      position:relative;
+      border:8px solid rgba(255,255,255,.14);
+      overflow:hidden;
+      transition:transform 4.2s cubic-bezier(.17,.67,.12,.99);
+      background:#121a33;
+    }
+
+    .centerCap{
+      position:absolute;
+      width:94px;
+      height:94px;
+      border-radius:50%;
+      background:linear-gradient(135deg,var(--secondary),var(--primary));
+      z-index:3;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      font-size:14px;
+      color:#fff;
+      border:6px solid rgba(255,255,255,.16);
+      box-shadow:0 8px 22px rgba(0,0,0,.28);
+    }
+
+    .wheelLabel{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform-origin:0 0;
+      font-size:12px;
+      font-weight:900;
+      color:#fff;
+      text-shadow:0 2px 8px rgba(0,0,0,.4);
+      letter-spacing:.4px;
+      pointer-events:none;
+    }
+
+    .spinInfo{
+      width:100%;
+      text-align:center;
+      color:var(--muted);
+      font-size:14px;
+      font-weight:700;
+      line-height:1.7;
+    }
+
+    .progressBox{
+      margin-top:10px;
+    }
+
+    .progressLabel{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:8px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:800;
+    }
+
+    .progressBar{
+      width:100%;
+      height:12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.06);
+      border:1px solid var(--line);
+      overflow:hidden;
+    }
+
+    .progressBar > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--secondary),#c084fc);
+      transition:width .35s ease;
+      border-radius:999px;
+    }
+
+    .questionCard h2{
+      margin:0 0 10px;
+      font-size:20px;
+      font-weight:900;
+    }
+
+    .questionTop{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-bottom:10px;
+      color:var(--muted);
+      font-size:13px;
+      font-weight:900;
+    }
+
+    .qTag{
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--secondary);
+    }
+
+    .question{
+      margin:12px 0 18px;
+      font-size:24px;
+      line-height:1.5;
+      font-weight:900;
+      color:var(--text);
+      white-space:pre-line;
+    }
+
+    .options{
+      display:grid;
+      gap:13px;
+    }
+
+    .option{
+      width:100%;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      text-align:left;
+      padding:15px;
+      border:none;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--text);
+      cursor:pointer;
+      font-family:inherit;
+      transition:.2s ease;
+    }
+    .option:hover{
+      transform:translateY(-1px);
+      border-color:rgba(124,58,237,.55);
+      background:rgba(124,58,237,.08);
+    }
+    .option.selected{
+      border-color:rgba(124,58,237,.90);
+      background:rgba(124,58,237,.18);
+      box-shadow:0 0 0 3px rgba(124,58,237,.10);
+    }
+
+    .letter{
+      width:34px;
+      height:34px;
+      min-width:34px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      background:rgba(245,158,11,.14);
+      color:var(--accent);
+      border:1px solid rgba(245,158,11,.34);
+      font-size:15px;
+    }
+
+    .optionText{
+      font-size:15px;
+      line-height:1.5;
+      font-weight:800;
+    }
+
+    .alert{
+      margin-bottom:16px;
+      padding:13px 15px;
+      border-radius:16px;
+      font-size:14px;
+      font-weight:900;
+      border:1px solid rgba(245,158,11,.34);
+      background:rgba(245,158,11,.12);
+      color:var(--secondary);
+    }
+
+    .resultGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+
+    .score{
+      font-size:40px;
+      font-weight:900;
+      color:var(--secondary);
+      margin:8px 0 10px;
+    }
+
+    .muted{
+      color:var(--muted);
+      line-height:1.7;
+      font-size:14px;
+      font-weight:700;
+    }
+
+    .summaryGrid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .summaryItem{
+      padding:14px;
+      border-radius:16px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+    }
+
+    .summaryItem strong{
+      display:block;
+      font-size:22px;
+      font-weight:900;
+      color:var(--text);
+      margin-bottom:4px;
+    }
+
+    .summaryItem span{
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .rankList{
+      list-style:none;
+      padding:0;
+      margin:10px 0 0;
+      display:grid;
+      gap:8px;
+    }
+
+    .rankList li{
+      padding:11px 12px;
+      border-radius:14px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+      font-weight:800;
+      color:var(--muted);
+    }
+
+    .errorCard h3{
+      margin:0 0 10px;
+      font-size:16px;
+      font-weight:900;
+      color:var(--secondary);
+    }
+    .errorQuestion{
+      font-size:14px;
+      line-height:1.7;
+      font-weight:800;
+      color:var(--text);
+      margin-bottom:12px;
+      white-space:pre-line;
+    }
+    .errorLine{
+      padding:10px 12px;
+      border-radius:14px;
+      font-size:13px;
+      font-weight:800;
+      line-height:1.6;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--muted);
+      margin-top:8px;
+    }
+    .errorUser{
+      border-color:rgba(239,68,68,.35);
+      background:rgba(239,68,68,.10);
+      color:#ffd2d2;
+    }
+    .errorCorrect{
+      border-color:rgba(34,197,94,.35);
+      background:rgba(34,197,94,.10);
+      color:#d4ffe0;
+    }
+    body.light .errorUser{ color:#991b1b; }
+    body.light .errorCorrect{ color:#166534; }
+
+    .footer{
+      margin-top:18px;
+      padding-top:14px;
+      border-top:1px solid var(--line);
+      text-align:center;
+      color:var(--muted);
+      font-size:12px;
+      font-weight:800;
+    }
+
+    @media (max-width:980px){
+      .hero,.rouletteLayout,.resultGrid{ grid-template-columns:1fr; }
+    }
+
+    @media (max-width:860px){
+      .formGrid,.heroStats,.summaryGrid{ grid-template-columns:1fr; }
+      .question{ font-size:22px; }
+    }
+
+    @media (max-width:560px){
+      body{ padding:12px; }
+      .screen{ padding:18px; }
+      .heroTitle{ font-size:28px; }
+      .actions{ flex-direction:column; align-items:stretch; }
+      .actions .btn{ width:100%; }
+      .wheelFrame{ width:320px; height:320px; }
+      .centerCap{ width:74px; height:74px; font-size:12px; }
+      .wheelLabel{ font-size:10px; }
+    }
+  </style>
+</head>
+<body>
+  <button class="themeBtn" id="themeBtn">🌙</button>
+
+  <div class="wrap">
+    <div class="app">
+      <div class="top">
+        <div class="brand">
+          <div class="logo"></div>
+          <div class="title">
+            <h1>Roleta Matemática</h1>
+            <p>Gire a roleta e responda a questão sorteada</p>
+          </div>
+        </div>
+        <div class="metaPills" id="headerPills">
+          <span class="pill">8 rodadas</span>
+          <span class="pill">4 alternativas</span>
+        </div>
+      </div>
+
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+  <script>
+    const TOPICS = [
+      {
+        name: "Porcentagem",
+        color: "#7c3aed",
+        questions: [
+          {
+            question: "Uma mochila custava R$ 120,00 e recebeu 25% de desconto. Qual é o novo preço?",
+            options: ["R$ 85,00", "R$ 90,00", "R$ 95,00", "R$ 100,00"],
+            answer: 1
+          },
+          {
+            question: "Em uma turma com 40 alunos, 30 compareceram. Qual foi a porcentagem de presença?",
+            options: ["70%", "75%", "80%", "85%"],
+            answer: 1
+          }
+        ]
+      },
+      {
+        name: "Razão",
+        color: "#f59e0b",
+        questions: [
+          {
+            question: "A razão entre 12 e 18, na forma simplificada, é:",
+            options: ["2/3", "3/2", "4/5", "5/6"],
+            answer: 0
+          },
+          {
+            question: "Se uma receita usa 2 copos de leite para 5 colheres de chocolate, a razão leite:chocolate é:",
+            options: ["2:5", "5:2", "2:7", "7:2"],
+            answer: 0
+          }
+        ]
+      },
+      {
+        name: "Logaritmo",
+        color: "#14b8a6",
+        questions: [
+          {
+            question: "O valor de log₂16 é:",
+            options: ["2", "3", "4", "8"],
+            answer: 2
+          },
+          {
+            question: "O valor de log₁₀0,1 é:",
+            options: ["-2", "-1", "0", "1"],
+            answer: 1
+          }
+        ]
+      },
+      {
+        name: "Equação 2º grau",
+        color: "#ec4899",
+        questions: [
+          {
+            question: "A soma das raízes da equação x² - 5x + 6 = 0 é:",
+            options: ["2", "3", "5", "6"],
+            answer: 2
+          },
+          {
+            question: "Uma raiz da equação x² - 9 = 0 é:",
+            options: ["2", "3", "4", "5"],
+            answer: 1
+          }
+        ]
+      },
+      {
+        name: "Função",
+        color: "#3b82f6",
+        questions: [
+          {
+            question: "Na função f(x)=2x+3, o valor de f(4) é:",
+            options: ["8", "9", "10", "11"],
+            answer: 3
+          },
+          {
+            question: "A imagem de x=5 na função f(x)=x² é:",
+            options: ["10", "15", "20", "25"],
+            answer: 3
+          }
+        ]
+      },
+      {
+        name: "Geometria",
+        color: "#22c55e",
+        questions: [
+          {
+            question: "A soma dos ângulos internos de um triângulo é:",
+            options: ["90°", "180°", "270°", "360°"],
+            answer: 1
+          },
+          {
+            question: "A área de um quadrado de lado 6 é:",
+            options: ["12", "24", "36", "48"],
+            answer: 2
+          }
+        ]
+      },
+      {
+        name: "Conjuntos",
+        color: "#f97316",
+        questions: [
+          {
+            question: "Se A={1,2,3} e B={3,4,5}, então A∩B é:",
+            options: ["{1,2,3,4,5}", "{3}", "{1,2}", "{4,5}"],
+            answer: 1
+          },
+          {
+            question: "O número -2 pertence ao conjunto dos:",
+            options: ["Naturais", "Inteiros", "Irracionais", "Primos"],
+            answer: 1
+          }
+        ]
+      },
+      {
+        name: "Potência",
+        color: "#8b5cf6",
+        questions: [
+          {
+            question: "O valor de 2⁵ é:",
+            options: ["10", "16", "25", "32"],
+            answer: 3
+          },
+          {
+            question: "O valor de 3² + 4² é:",
+            options: ["25", "49", "12", "18"],
+            answer: 0
+          }
+        ]
+      }
+    ];
+
+    const TOTAL_ROUNDS = 8;
+    const letters = ["A", "B", "C", "D"];
+
+    const screen = document.getElementById("screen");
+    const themeBtn = document.getElementById("themeBtn");
+
+    let profile = { aluno:"", professor:"", disciplina:"" };
+    let round = 0;
+    let score = 0;
+    let usedQuestions = new Set();
+    let selectedOption = null;
+    let currentQuestion = null;
+    let currentTopicIndex = null;
+    let spinning = false;
+    let wheelRotation = 0;
+    let played = [];
+    let chart = null;
+
+    const THEME_KEY = "roleta_matematica_theme_v1";
+    const RANK_KEY = "roleta_matematica_rank_v1";
+
+    function esc(str){
+      return String(str || "")
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function setTheme(mode){
+      document.body.classList.toggle("light", mode === "light");
+      themeBtn.textContent = mode === "light" ? "☀️" : "🌙";
+      localStorage.setItem(THEME_KEY, mode);
+    }
+
+    themeBtn.addEventListener("click", () => {
+      const current = localStorage.getItem(THEME_KEY) || "dark";
+      setTheme(current === "dark" ? "light" : "dark");
+      if(stage === "intro") renderIntro();
+      if(stage === "game") renderGame();
+      if(stage === "result") renderResult();
+    });
+
+    setTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+    let stage = "intro";
+
+    function renderIntro(msg = ""){
+      stage = "intro";
+      screen.innerHTML = `
+        ${msg ? `<div class="alert">⚠️ ${esc(msg)}</div>` : ""}
+
+        <div class="hero">
+          <div>
+            <div class="heroCard">
+              <div class="badgeTop">🎡 Modo Roleta Matemática</div>
+              <h2 class="heroTitle">Desafio da Roleta</h2>
+              <p class="heroText">
+                Gire a roleta para sortear um conteúdo e responda à questão correspondente.
+                A cada rodada, um novo tema matemático pode aparecer.
+              </p>
+
+              <div class="heroStats">
+                <div class="stat">
+                  <strong>${TOTAL_ROUNDS}</strong>
+                  <span>Rodadas</span>
+                </div>
+                <div class="stat">
+                  <strong>${TOPICS.length}</strong>
+                  <span>Conteúdos</span>
+                </div>
+                <div class="stat">
+                  <strong>1</strong>
+                  <span>Questão por giro</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mainCard" style="margin-top:20px;">
+              <h2 class="titleMain">Identificação do aluno</h2>
+              <p class="subMain">Preencha os dados abaixo para iniciar a roleta.</p>
+
+              <div class="formGrid">
+                <div class="field">
+                  <label>Nome do aluno</label>
+                  <input id="aluno" placeholder="Ex.: Ana Souza" value="${esc(profile.aluno)}" />
+                </div>
+                <div class="field">
+                  <label>Professor</label>
+                  <input id="professor" placeholder="Ex.: Prof. Gilson" value="${esc(profile.professor)}" />
+                </div>
+                <div class="field">
+                  <label>Disciplina</label>
+                  <input id="disciplina" placeholder="Ex.: Matemática" value="${esc(profile.disciplina)}" />
+                </div>
+              </div>
+
+              <div class="chips">
+                <span class="chip">Porcentagem</span>
+                <span class="chip">Logaritmo</span>
+                <span class="chip">Função</span>
+                <span class="chip">Geometria</span>
+                <span class="chip">Conjuntos</span>
+              </div>
+
+              <div class="actions">
+                <div class="muted">Clique em <b>Iniciar jogo</b> para começar.</div>
+                <button class="btn btnPrimary" onclick="startGame()">Iniciar jogo</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sideCards">
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">🎯</div>
+                <h3>Sorteio por conteúdo</h3>
+              </div>
+              <p>A roleta define qual área da matemática será trabalhada em cada rodada.</p>
+            </div>
+
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">🏆</div>
+                <h3>Pontuação automática</h3>
+              </div>
+              <p>Cada acerto conta ponto e o resultado final mostra desempenho e ranking.</p>
+            </div>
+
+            <div class="sideCard">
+              <div class="sideHead">
+                <div class="iconBox">⚡</div>
+                <h3>Dinâmico em sala</h3>
+              </div>
+              <p>Ideal para revisar vários conteúdos sem deixar o jogo repetitivo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer">© 2026 • Roleta Matemática criada pelo Professor Gilson.</div>
+      `;
+    }
+
+    function startGame(){
+      const aluno = (document.getElementById("aluno")?.value || "").trim();
+      const professor = (document.getElementById("professor")?.value || "").trim();
+      const disciplina = (document.getElementById("disciplina")?.value || "").trim();
+
+      profile = { aluno, professor, disciplina };
+
+      if(!aluno || !professor || !disciplina){
+        renderIntro("Preencha todos os campos para iniciar.");
+        return;
+      }
+
+      round = 1;
+      score = 0;
+      usedQuestions = new Set();
+      selectedOption = null;
+      currentQuestion = null;
+      currentTopicIndex = null;
+      spinning = false;
+      wheelRotation = 0;
+      played = [];
+      renderGame();
+    }
+
+    function getQuestionKey(topicIndex, questionIndex){
+      return `${topicIndex}-${questionIndex}`;
+    }
+
+    function getRandomQuestionForTopic(topicIndex){
+      const topic = TOPICS[topicIndex];
+      const available = topic.questions
+        .map((q, i) => ({...q, qIndex: i}))
+        .filter(item => !usedQuestions.has(getQuestionKey(topicIndex, item.qIndex)));
+
+      if(available.length === 0){
+        return null;
+      }
+
+      const pick = available[Math.floor(Math.random() * available.length)];
+      usedQuestions.add(getQuestionKey(topicIndex, pick.qIndex));
+      return pick;
+    }
+
+    function buildWheelSegments(){
+      const step = 360 / TOPICS.length;
+      const segments = TOPICS.map((topic, i) => {
+        const start = i * step;
+        const end = (i + 1) * step;
+        return `${topic.color} ${start}deg ${end}deg`;
+      }).join(", ");
+      return `conic-gradient(${segments})`;
+    }
+
+    function buildWheelLabels(){
+      const step = 360 / TOPICS.length;
+      return TOPICS.map((topic, i) => {
+        const angle = i * step + step / 2;
+        return `
+          <div class="wheelLabel" style="
+            transform:
+              translate(-50%, -50%)
+              rotate(${angle}deg)
+              translate(120px)
+              rotate(${90}deg);
+          ">
+            ${topic.name}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderGame(msg = ""){
+      stage = "game";
+
+      screen.innerHTML = `
+        ${msg ? `<div class="alert">${esc(msg)}</div>` : ""}
+
+        <div class="rouletteLayout">
+          <div class="panel">
+            <div class="wheelArea">
+              <div class="wheelFrame">
+                <div class="pointer"></div>
+                <div class="wheelOuter">
+                  <div class="wheel" id="wheel" style="background:${buildWheelSegments()}; transform:rotate(${wheelRotation}deg);">
+                    ${buildWheelLabels()}
+                  </div>
+                </div>
+                <div class="centerCap">GIRAR</div>
+              </div>
+
+              <div class="spinInfo">
+                ${currentTopicIndex === null
+                  ? "Clique em <b>Girar roleta</b> para sortear um conteúdo."
+                  : `Conteúdo sorteado: <b>${esc(TOPICS[currentTopicIndex].name)}</b>`}
+              </div>
+
+              <div class="actions" style="width:100%;">
+                <button class="btn btnPrimary" onclick="spinWheel()" ${spinning || currentQuestion ? "disabled" : ""}>Girar roleta</button>
+                <button class="btn btnGhost" onclick="resetRoundSelection()" ${spinning ? "disabled" : ""}>Limpar seleção</button>
+              </div>
+
+              <div class="progressBox" style="width:100%;">
+                <div class="progressLabel">
+                  <span>Rodada</span>
+                  <span>${round} / ${TOTAL_ROUNDS}</span>
+                </div>
+                <div class="progressBar">
+                  <div style="width:${((round - 1) / TOTAL_ROUNDS) * 100}%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="questionCard">
+            <div class="questionTop">
+              <span class="qTag">${currentTopicIndex === null ? "Aguardando sorteio" : esc(TOPICS[currentTopicIndex].name)}</span>
+              <span>Pontos: ${score}</span>
+            </div>
+
+            ${
+              currentQuestion
+              ? `
+                <h2>Questão da rodada</h2>
+                <div class="question">${esc(currentQuestion.question)}</div>
+                <div class="options">
+                  ${currentQuestion.options.map((opt, i) => `
+                    <button class="option ${selectedOption === i ? "selected" : ""}" onclick="pickOption(${i})">
+                      <span class="letter">${letters[i]}</span>
+                      <span class="optionText">${esc(opt)}</span>
+                    </button>
+                  `).join("")}
+                </div>
+
+                <div class="actions" style="margin-top:20px;">
+                  <button class="btn btnGhost" onclick="resetRoundSelection()">Trocar marcação</button>
+                  <button class="btn btnPrimary" onclick="confirmAnswer()">Confirmar resposta</button>
+                </div>
+              `
+              : `
+                <h2>Questão da rodada</h2>
+                <div class="question" style="font-size:20px;">
+                  Gire a roleta para receber uma questão de matemática.
+                </div>
+              `
+            }
+          </div>
+        </div>
+
+        <div class="footer">© 2026 • Roleta Matemática criada pelo Professor Gilson.</div>
+      `;
+    }
+
+    function spinWheel(){
+      if(spinning || currentQuestion) return;
+
+      spinning = true;
+      selectedOption = null;
+
+      const selectedTopic = Math.floor(Math.random() * TOPICS.length);
+      currentTopicIndex = selectedTopic;
+
+      const question = getRandomQuestionForTopic(selectedTopic);
+      if(!question){
+        spinning = false;
+        renderGame("Esse conteúdo já esgotou as questões disponíveis. Gire novamente.");
+        currentTopicIndex = null;
+        return;
+      }
+
+      const step = 360 / TOPICS.length;
+      const segmentCenter = selectedTopic * step + step / 2;
+      const targetAtPointer = 360 - segmentCenter;
+      const extraTurns = 360 * (4 + Math.floor(Math.random() * 3));
+      wheelRotation += extraTurns + targetAtPointer - (wheelRotation % 360);
+
+      renderGame("🎡 Girando a roleta...");
+
+      setTimeout(() => {
+        currentQuestion = question;
+        spinning = false;
+        renderGame(`✅ Conteúdo sorteado: ${TOPICS[selectedTopic].name}`);
+      }, 4300);
+    }
+
+    function pickOption(index){
+      selectedOption = index;
+      renderGame();
+    }
+
+    function resetRoundSelection(){
+      selectedOption = null;
+      renderGame();
+    }
+
+    function confirmAnswer(){
+      if(currentQuestion === null){
+        renderGame("Gire a roleta antes de responder.");
+        return;
+      }
+      if(selectedOption === null){
+        renderGame("Selecione uma alternativa antes de confirmar.");
+        return;
+      }
+
+      const correct = selectedOption === currentQuestion.answer;
+      if(correct) score++;
+
+      played.push({
+        topic: TOPICS[currentTopicIndex].name,
+        question: currentQuestion.question,
+        options: currentQuestion.options,
+        userAnswer: selectedOption,
+        answer: currentQuestion.answer
+      });
+
+      currentQuestion = null;
+      selectedOption = null;
+      currentTopicIndex = null;
+
+      if(round >= TOTAL_ROUNDS){
+        saveRanking();
+        renderResult();
+      } else {
+        round++;
+        renderGame(correct ? "✅ Resposta correta!" : "❌ Resposta incorreta.");
+      }
+    }
+
+    function saveRanking(){
+      const item = {
+        aluno: profile.aluno,
+        professor: profile.professor,
+        score,
+        total: TOTAL_ROUNDS,
+        percent: Math.round((score / TOTAL_ROUNDS) * 100),
+        date: new Date().toLocaleString("pt-BR")
+      };
+
+      let rank = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      rank.push(item);
+      rank.sort((a,b) => {
+        if(b.score !== a.score) return b.score - a.score;
+        return b.percent - a.percent;
+      });
+      rank = rank.slice(0, 10);
+      localStorage.setItem(RANK_KEY, JSON.stringify(rank));
+    }
+
+    function renderRanking(){
+      const rank = JSON.parse(localStorage.getItem(RANK_KEY) || "[]");
+      if(rank.length === 0){
+        return `<div class="muted">Nenhum resultado salvo ainda.</div>`;
+      }
+
+      return `
+        <ul class="rankList">
+          ${rank.map((item, index) => `
+            <li>
+              <span><strong style="color:var(--secondary)">${index + 1}º</strong> ${esc(item.aluno)}</span>
+              <span>${item.score}/${item.total}</span>
+            </li>
+          `).join("")}
+        </ul>
+      `;
+    }
+
+    function renderChart(correct, wrong){
+      const el = document.getElementById("chart");
+      if(!el) return;
+      if(chart){
+        chart.destroy();
+        chart = null;
+      }
+
+      chart = new ApexCharts(el, {
+        chart: {
+          type: "pie",
+          height: 320,
+          fontFamily: "Montserrat, Arial, sans-serif",
+          toolbar: { show:false }
+        },
+        series: [correct, wrong],
+        labels: ["Acertos", "Erros"],
+        colors: ["#7c3aed", "#f59e0b"],
+        legend: {
+          position: "bottom",
+          labels: {
+            colors: document.body.classList.contains("light") ? "#10203a" : "#eef4ff"
+          }
+        },
+        dataLabels: {
+          enabled: true,
+          style: { fontSize: "14px", fontWeight: 800 },
+          formatter: (val, opts) => `${opts.w.globals.labels[opts.seriesIndex]}: ${val.toFixed(1)}%`
+        },
+        stroke: {
+          width: 2,
+          colors: [document.body.classList.contains("light") ? "#ffffff" : "#0f172a"]
+        }
+      });
+
+      chart.render();
+    }
+
+    function renderErrors(){
+      const wrongs = played.filter(item => item.userAnswer !== item.answer);
+      if(wrongs.length === 0){
+        return `
+          <div class="errorCard">
+            <h3>🎉 Nenhuma questão errada</h3>
+            <div class="errorQuestion">Parabéns! Você acertou todas as questões da roleta.</div>
+          </div>
+        `;
+      }
+
+      return wrongs.map((item, idx) => `
+        <div class="errorCard">
+          <h3>Erro ${idx + 1} • ${esc(item.topic)}</h3>
+          <div class="errorQuestion">${esc(item.question)}</div>
+          <div class="errorLine errorUser">
+            <strong>Resposta marcada:</strong>
+            ${letters[item.userAnswer]} ) ${esc(item.options[item.userAnswer])}
+          </div>
+          <div class="errorLine errorCorrect">
+            <strong>Alternativa correta:</strong>
+            ${letters[item.answer]} ) ${esc(item.options[item.answer])}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderResult(){
+      stage = "result";
+      const wrong = TOTAL_ROUNDS - score;
+      const percent = Math.round((score / TOTAL_ROUNDS) * 100);
+
+      screen.innerHTML = `
+        <div class="resultGrid">
+          <div class="panel">
+            <h2>Resultado final</h2>
+            <div class="score">${score} / ${TOTAL_ROUNDS}</div>
+
+            <p class="muted">
+              <b>Aluno:</b> ${esc(profile.aluno)}<br>
+              <b>Professor:</b> ${esc(profile.professor)}<br>
+              <b>Disciplina:</b> ${esc(profile.disciplina)}
+            </p>
+
+            <div class="summaryGrid">
+              <div class="summaryItem">
+                <strong>${score}</strong>
+                <span>Acertos</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${wrong}</strong>
+                <span>Erros</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${percent}%</strong>
+                <span>Aproveitamento</span>
+              </div>
+              <div class="summaryItem">
+                <strong>${TOTAL_ROUNDS}</strong>
+                <span>Rodadas</span>
+              </div>
+            </div>
+
+            <div style="margin-top:18px;font-size:14px;font-weight:900;">Ranking local</div>
+            ${renderRanking()}
+
+            <div class="actions" style="margin-top:18px;">
+              <button class="btn btnGhost" onclick="renderIntro()">Voltar ao início</button>
+              <button class="btn btnPrimary" onclick="startGame()">Jogar novamente</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2>Desempenho</h2>
+            <div id="chart"></div>
+            <p class="muted" style="margin-top:10px;">
+              Visualização gráfica do desempenho do aluno nas rodadas da roleta.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-top:20px; display:grid; gap:14px;">
+          ${renderErrors()}
+        </div>
+
+        <div class="footer">© 2026 • Roleta Matemática criada pelo Professor Gilson.</div>
+      `;
+
+      renderChart(score, wrong);
+    }
+
+    renderIntro();
+  </script>
+</body>
+</html>
