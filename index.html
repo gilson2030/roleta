@@ -436,17 +436,55 @@
       padding:12px;
       background:linear-gradient(135deg, rgba(124,58,237,.9), rgba(245,158,11,.9));
       box-shadow:0 20px 40px rgba(0,0,0,.25);
+      position:relative;
     }
 
     .wheel{
       width:100%;
       height:100%;
       border-radius:50%;
-      position:relative;
+      position:absolute;
+      inset:12px;
       border:8px solid rgba(255,255,255,.14);
       overflow:hidden;
       background:#121a33;
-      will-change: transform;
+      will-change:transform;
+    }
+
+    .labelsLayer{
+      position:absolute;
+      inset:12px;
+      border-radius:50%;
+      pointer-events:none;
+      will-change:transform;
+    }
+
+    .wheelLabel{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform-origin:0 0;
+      pointer-events:none;
+    }
+
+    .labelCounter{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:96px;
+      margin-left:-48px;
+      will-change:transform;
+    }
+
+    .wheelLabelText{
+      display:block;
+      text-align:center;
+      font-size:12px;
+      font-weight:900;
+      color:#fff;
+      text-shadow:0 2px 8px rgba(0,0,0,.45);
+      letter-spacing:.2px;
+      line-height:1.05;
     }
 
     .centerCap{
@@ -464,22 +502,6 @@
       color:#fff;
       border:6px solid rgba(255,255,255,.16);
       box-shadow:0 8px 22px rgba(0,0,0,.28);
-    }
-
-    .wheelLabel{
-      position:absolute;
-      left:50%;
-      top:50%;
-      transform-origin:0 0;
-      font-size:12px;
-      font-weight:900;
-      color:#fff;
-      text-shadow:0 2px 8px rgba(0,0,0,.4);
-      letter-spacing:.4px;
-      pointer-events:none;
-      width:96px;
-      text-align:center;
-      margin-left:-48px;
     }
 
     .spinInfo{
@@ -765,7 +787,13 @@
       .actions .btn{ width:100%; }
       .wheelFrame{ width:320px; height:320px; }
       .centerCap{ width:74px; height:74px; font-size:12px; }
-      .wheelLabel{ font-size:10px; width:78px; margin-left:-39px; }
+      .labelCounter{
+        width:78px;
+        margin-left:-39px;
+      }
+      .wheelLabelText{
+        font-size:10px;
+      }
     }
   </style>
 </head>
@@ -944,8 +972,8 @@
     let spinMessage = "Clique em Girar roleta para sortear um conteúdo.";
     let stage = "intro";
 
-    const THEME_KEY = "roleta_matematica_theme_v2";
-    const RANK_KEY = "roleta_matematica_rank_v2";
+    const THEME_KEY = "roleta_matematica_theme_v3";
+    const RANK_KEY = "roleta_matematica_rank_v3";
 
     function esc(str){
       return String(str || "")
@@ -1127,13 +1155,13 @@
         return `
           <div
             class="wheelLabel"
-            style="transform:
-              translate(-50%, -50%)
-              rotate(${angle}deg)
-              translate(118px)
-              rotate(90deg);"
+            style="transform: translate(-50%, -50%) rotate(${angle}deg) translate(118px);"
           >
-            ${topic.name}
+            <div class="labelCounter">
+              <span class="wheelLabelText">
+                ${topic.name}
+              </span>
+            </div>
           </div>
         `;
       }).join("");
@@ -1155,6 +1183,12 @@
                     class="wheel"
                     id="wheel"
                     style="background:${buildWheelSegments()}; transform:rotate(${wheelRotation}deg);"
+                  ></div>
+
+                  <div
+                    class="labelsLayer"
+                    id="labelsLayer"
+                    style="transform:rotate(${wheelRotation}deg);"
                   >
                     ${buildWheelLabels()}
                   </div>
@@ -1255,15 +1289,33 @@
       const randomOffset = Math.random() * (step * 0.35) - (step * 0.175);
 
       const finalRotation = wheelRotation + extraTurns + targetAngle + randomOffset;
+
       const wheelEl = document.getElementById("wheel");
+      const labelsLayerEl = document.getElementById("labelsLayer");
+      const counterEls = document.querySelectorAll(".labelCounter");
 
       wheelEl.style.transition = "none";
+      labelsLayerEl.style.transition = "none";
       wheelEl.style.transform = `rotate(${wheelRotation}deg)`;
+      labelsLayerEl.style.transform = `rotate(${wheelRotation}deg)`;
+
+      counterEls.forEach(el => {
+        el.style.transition = "none";
+        el.style.transform = `rotate(${-wheelRotation}deg)`;
+      });
 
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           wheelEl.style.transition = "transform 4.8s cubic-bezier(.17,.67,.12,.99)";
+          labelsLayerEl.style.transition = "transform 4.8s cubic-bezier(.17,.67,.12,.99)";
+
           wheelEl.style.transform = `rotate(${finalRotation}deg)`;
+          labelsLayerEl.style.transform = `rotate(${finalRotation}deg)`;
+
+          counterEls.forEach(el => {
+            el.style.transition = "transform 4.8s cubic-bezier(.17,.67,.12,.99)";
+            el.style.transform = `rotate(${-finalRotation}deg)`;
+          });
         });
       });
 
